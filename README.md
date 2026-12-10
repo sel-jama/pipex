@@ -1,23 +1,16 @@
 # Pipex
 
-> C · POSIX pipes · Process execution
+Two child processes, one pipe, and two files. These commands express the same data flow:
 
-A 42 project that recreates a two-command shell pipeline in C. It connects the output of the first child to the input of the second and handles input and output files.
-
-![Two child processes. The first child writes to the pipe. The second reads from it.](docs/project-diagram.svg)
-
-## How it works
-
-- [`pipex.c`](pipex.c) opens files, creates a pipe, and starts the two child processes.
-- [`children.c`](children.c) wires up file descriptors and launches commands.
-- [`path.c`](path.c) resolves commands using the environment.
-
-## Build prerequisite
-
-The [Makefile](Makefile) expects a local `libft/` directory with compatible sources and headers. That dependency is absent from this checkout. Provide a compatible copy before running `make` on a POSIX system with an AddressSanitizer-capable C toolchain.
-
-Once built, the following command has the same pipeline shape as `< infile grep hello | wc -l > outfile`.
-
-~~~bash
+~~~sh
+< infile grep hello | wc -l > outfile
 ./pipex infile "grep hello" "wc -l" outfile
 ~~~
+
+The first child reads `infile` and writes matching lines into the pipe. The second reads those lines, counts them, and writes to `outfile`. The parent closes its copies of the pipe ends and waits for the children.
+
+**Read the implementation in execution order** · [Process creation](pipex.c) → [child file descriptors](children.c) → [command lookup](path.c)
+
+### Build dependency
+
+Supply a compatible `libft/` directory before running `make`. The checkout omits that dependency. The [Makefile](Makefile) also links AddressSanitizer, so use a POSIX system with a compatible C toolchain.
