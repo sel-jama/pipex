@@ -4,6 +4,8 @@
 
 A 42 project that recreates a two-command shell pipeline in C. It connects the output of the first child to the input of the second and handles input and output files.
 
+![Two child processes. The first child writes to the pipe. The second reads from it.](docs/project-diagram.svg)
+
 ## How it works
 
 - [`pipex.c`](pipex.c) opens files, creates a pipe, and starts the two child processes.
